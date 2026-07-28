@@ -1,0 +1,237 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Crumbs from "../components/Crumbs.astro";
+import SectionHead from "../components/SectionHead.astro";
+import IndexList from "../components/IndexList.astro";
+import QuoteForm from "../components/QuoteForm.astro";
+import CtaStrip from "../components/CtaStrip.astro";
+import { buildWhatsAppUrl, industrySolutions, solutionModes, trustBar } from "../data/site";
+import {
+  breadcrumbSchema,
+  offerCatalogSchema,
+  organizationSchema,
+  serviceSchema,
+  webPageSchema,
+  websiteSchema,
+} from "../data/schema";
+
+const whatsappUrl = buildWhatsAppUrl(
+  "Hola, necesito una cotización para una solución de energía Generax.",
+);
+
+const capacityBySegment = [
+  {
+    range: "Hasta 50 kW",
+    segment: "Respaldo comercial y pequeño industrial",
+    uses: "Comercio y retail · Respaldo para oficinas · Pequeño industrial · Arranque automático",
+  },
+  {
+    range: "51 – 170 kW",
+    segment: "Operación industrial media",
+    uses: "Manufactura media · Hoteles · Logística · Servicios con operación sensible",
+  },
+  {
+    range: "171 – 300 kW",
+    segment: "Operación crítica y proyectos especiales",
+    uses: "Hospitales · Plantas industriales · Infraestructura crítica",
+  },
+  {
+    range: "301 kW en adelante",
+    segment: "Infraestructura de alta demanda",
+    uses: "Operación de alta demanda · Redundancia · Data centers y TI",
+  },
+];
+
+const schema = [
+  organizationSchema(),
+  websiteSchema(),
+  webPageSchema({
+    name: "Aplicaciones por industria | GENERAX",
+    description:
+      "Soluciones de energía de respaldo y operación continua por industria: manufactura, salud, hotelería, logística, construcción e infraestructura crítica.",
+    path: "/aplicaciones/",
+    image: "/media/Generadores-a-diesel-mexico-2-1536x1152-1.jpeg",
+    speakableSelectors: [".masthead__title", ".masthead__lede"],
+  }),
+  breadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Aplicaciones", path: "/aplicaciones/" },
+  ]),
+  serviceSchema(
+    "Soluciones por industria y criticidad",
+    "Soluciones de energía para manufactura, salud, hotelería, logística y proyectos industriales en México.",
+    "/aplicaciones/",
+  ),
+  offerCatalogSchema(
+    "Soluciones por industria GENERAX",
+    industrySolutions.map((industry) => ({
+      name: industry.title,
+      description: industry.body,
+      path: "/aplicaciones/",
+    })),
+  ),
+];
+---
+
+<BaseLayout
+  title="Aplicaciones por industria | GENERAX"
+  description="Soluciones de energía de respaldo y operación continua por industria: manufactura, salud, hotelería, logística, construcción e infraestructura crítica."
+  path="/aplicaciones/"
+  image="/media/Generadores-a-diesel-mexico-2-1536x1152-1.jpeg"
+  imageAlt="Instalación industrial de respaldo energético"
+  schema={schema}
+>
+  <div class="wrap"><Crumbs items={[{ label: "Aplicaciones" }]} /></div>
+
+  <section class="masthead" style="padding-top:24px">
+    <div class="wrap">
+      <div class="masthead__grid">
+        <div>
+          <p class="label"><span class="label__rule"></span>Aplicaciones y modos de operación</p>
+          <h1 class="masthead__title">Soluciones de energía por industria y tipo de operación.</h1>
+          <p class="masthead__lede">
+            Atendemos proyectos de respaldo, operación continua, expansión y necesidades temporales
+            en sectores con alta exigencia operativa.
+          </p>
+          <div class="masthead__actions">
+            <a
+              class="btn btn--solid"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              data-whatsapp-context="aplicaciones-hero-primary"
+            >
+              Hablar por WhatsApp
+            </a>
+            <a class="btn btn--outline" href="#sectores">Ver los seis sectores</a>
+          </div>
+        </div>
+
+        <figure class="masthead__figure">
+          <img
+            src="/media/Generadores-a-diesel-mexico-2-1536x1152-1.jpeg"
+            alt="Instalación industrial de respaldo energético"
+            loading="eager"
+            fetchpriority="high"
+            width="900"
+            height="720"
+          />
+          <figcaption class="masthead__stamp">6 sectores · 4 modos de operación</figcaption>
+        </figure>
+      </div>
+
+      <div class="ticker" style="margin-top:48px;border-top:1px solid var(--line)">
+        {trustBar.map((item) => <span>{item}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <section id="sectores" class="band band--flush">
+    <div class="wrap">
+      <SectionHead
+        index="01"
+        label="Sectores"
+        title="Sectores a los que damos servicio."
+        intro="Cada sector requiere una lectura distinta de criticidad, transferencia, autonomía y continuidad operativa."
+      />
+      <IndexList items={industrySolutions} />
+    </div>
+  </section>
+
+  <section class="band band--ink">
+    <div class="wrap">
+      <SectionHead
+        index="02"
+        label="Tipo de operación"
+        title="Necesidades frecuentes de energía."
+        intro="Si aún no defines el equipo exacto, podemos partir del tipo de operación y del riesgo que implica una interrupción."
+      />
+
+      <div class="duo">
+        {
+          solutionModes.map((mode) => (
+            <article class="duo__cell">
+              <h3>{mode.title}</h3>
+              <p>{mode.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <SectionHead
+        index="03"
+        label="De la criticidad a la capacidad"
+        title="Qué segmento del catálogo corresponde a cada operación."
+        intro="La capacidad instalada no se elige en abstracto: se deriva del sector, del modo de operación y del riesgo asociado."
+      />
+
+      <div class="table-scroll">
+        <table class="dt" style="min-width:720px">
+          <thead>
+            <tr>
+              <th scope="col">Rango</th>
+              <th scope="col">Segmento</th>
+              <th scope="col">Aplicaciones típicas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              capacityBySegment.map((row) => (
+                <tr>
+                  <td class="dt__num dt__name">{row.range}</td>
+                  <td>{row.segment}</td>
+                  <td class="text-soft">{row.uses}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p style="margin-top:24px">
+        <a class="link-arrow" href="/catalogo/#comparador">Filtrar el catálogo por segmento</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="band band--alt">
+    <div class="wrap split split--form">
+      <div>
+        <SectionHead
+          index="04"
+          label="Asesoría por industria"
+          title="Empecemos por tu operación, no por el equipo."
+          single={true}
+        />
+        <p class="text-soft" style="max-width:54ch">
+          Cotizamos pensando en el impacto sobre planta, hospital, hotel, almacén o infraestructura
+          crítica. Cuéntanos tu sector, ciudad y necesidad para orientarte hacia la solución
+          adecuada.
+        </p>
+
+        <p style="margin-top:28px">
+          <a class="link-arrow" href="/blog/energia-de-respaldo-por-industria/">
+            Leer el análisis sector por sector
+          </a>
+        </p>
+      </div>
+
+      <QuoteForm
+        source="aplicaciones-sidebar"
+        title="Hablar con un asesor por industria"
+        intro="Cuéntanos tu sector, ciudad y necesidad para orientarte hacia la solución adecuada."
+      />
+    </div>
+  </section>
+
+  <CtaStrip
+    label="Continuidad operativa"
+    title="La energía no es opcional cuando una interrupción representa riesgo real."
+    message="Hola, necesito una cotización para una solución de energía Generax."
+    context="aplicaciones-cta-strip"
+  />
+</BaseLayout>

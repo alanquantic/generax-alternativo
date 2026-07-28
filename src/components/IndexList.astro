@@ -1,0 +1,24 @@
+---
+interface Props {
+  items: { title: string; body: string }[];
+  startAt?: number;
+}
+
+const { items, startAt = 1 } = Astro.props;
+
+function pad(value: number) {
+  return String(value).padStart(2, "0");
+}
+---
+
+<div class="index-list">
+  {
+    items.map((item, i) => (
+      <div class="index-list__row">
+        <span class="index-list__num">{pad(startAt + i)}</span>
+        <h3 class="index-list__title">{item.title}</h3>
+        <p class="index-list__body">{item.body}</p>
+      </div>
+    ))
+  }
+</div>

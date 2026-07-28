@@ -1,0 +1,250 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Crumbs from "../components/Crumbs.astro";
+import SectionHead from "../components/SectionHead.astro";
+import IndexList from "../components/IndexList.astro";
+import FaqBlock from "../components/FaqBlock.astro";
+import QuoteForm from "../components/QuoteForm.astro";
+import CtaStrip from "../components/CtaStrip.astro";
+import {
+  buildWhatsAppUrl,
+  transformerFaqs,
+  transformerTechnicalBlocks,
+  transformerTypes,
+} from "../data/site";
+import {
+  breadcrumbSchema,
+  faqSchema,
+  offerCatalogSchema,
+  organizationSchema,
+  serviceSchema,
+  webPageSchema,
+  websiteSchema,
+} from "../data/schema";
+
+const whatsappUrl = buildWhatsAppUrl("Hola, necesito una cotización de un transformador Generax.");
+
+const gallery = [
+  "/media/transformadores-generax-1.jpeg",
+  "/media/transformadores-generax-2.jpeg",
+  "/media/transformadores-generax-3.jpeg",
+  "/media/transformadores-generax-4.jpeg",
+];
+
+const schema = [
+  organizationSchema(),
+  websiteSchema(),
+  webPageSchema({
+    name: "Transformadores industriales | GENERAX",
+    description:
+      "Venta y fabricación de transformadores eléctricos para distribución, pedestal, poste, tipo seco y proyectos especiales en México.",
+    path: "/transformadores/",
+    type: "CollectionPage",
+    image: "/media/transformadores-generax-2.jpeg",
+    speakableSelectors: [".masthead__title", ".masthead__lede"],
+  }),
+  breadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Transformadores", path: "/transformadores/" },
+  ]),
+  serviceSchema(
+    "Transformadores industriales y especiales",
+    "Oferta B2B de transformadores para distribución, pedestal, poste, tipo seco y configuraciones especiales.",
+    "/transformadores/",
+  ),
+  offerCatalogSchema(
+    "Tipos de transformador GENERAX",
+    transformerTypes.map((type) => ({
+      name: type.title,
+      description: type.body,
+      path: "/transformadores/",
+    })),
+  ),
+  faqSchema(transformerFaqs, "/transformadores/"),
+];
+---
+
+<BaseLayout
+  title="Transformadores industriales | GENERAX"
+  description="Venta y fabricación de transformadores eléctricos para distribución, pedestal, poste, tipo seco y proyectos especiales en México."
+  path="/transformadores/"
+  image="/media/transformadores-generax-2.jpeg"
+  imageAlt="Transformador Generax para soluciones industriales"
+  schema={schema}
+>
+  <div class="wrap"><Crumbs items={[{ label: "Transformadores" }]} /></div>
+
+  <section class="masthead" style="padding-top:24px">
+    <div class="wrap">
+      <div class="masthead__grid">
+        <div>
+          <p class="label"><span class="label__rule"></span>Transformadores eléctricos</p>
+          <h1 class="masthead__title">
+            Transformadores industriales para distribución y proyectos especiales.
+          </h1>
+          <p class="masthead__lede">
+            Soluciones para industria, comercio, hospitales, centros logísticos y desarrollos que
+            requieren transformación confiable y materiales de alta calidad.
+          </p>
+          <div class="masthead__actions">
+            <a
+              class="btn btn--solid"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              data-whatsapp-context="transformadores-hero-primary"
+            >
+              Cotizar por WhatsApp
+            </a>
+            <a class="btn btn--outline" href="#tipos">Ver los cuatro tipos</a>
+          </div>
+        </div>
+
+        <figure class="masthead__figure">
+          <img
+            src="/media/transformadores-generax-2.jpeg"
+            alt="Transformador Generax para soluciones industriales"
+            loading="eager"
+            fetchpriority="high"
+            width="900"
+            height="720"
+          />
+          <figcaption class="masthead__stamp">5 kVA – 3000 kVA+</figcaption>
+        </figure>
+      </div>
+
+      <dl class="rail">
+        <div class="rail__item">
+          <dt class="rail__value">5 – 3000 kVA+</dt>
+          <dd class="rail__label">capacidad según proyecto</dd>
+        </div>
+        <div class="rail__item">
+          <dt class="rail__value">4 tipos</dt>
+          <dd class="rail__label">distribución, pedestal y poste, tipo seco y especiales</dd>
+        </div>
+        <div class="rail__item">
+          <dt class="rail__value">Cobre</dt>
+          <dd class="rail__label">devanados de cobre y núcleo de acero al silicio</dd>
+        </div>
+        <div class="rail__item">
+          <dt class="rail__value">1Ø / 3Ø</dt>
+          <dd class="rail__label">monofásica o trifásica, delta y estrella</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="tipos" class="band band--flush">
+    <div class="wrap">
+      <SectionHead
+        index="01"
+        label="Oferta técnica"
+        title="Tipos de transformadores que cotizamos."
+        intro="Cada solución responde a una necesidad distinta de instalación, seguridad, capacidad y ambiente de operación."
+      />
+      <IndexList items={transformerTypes} />
+    </div>
+  </section>
+
+  <section class="band band--alt">
+    <div class="wrap">
+      <SectionHead
+        index="02"
+        label="Características"
+        title="Características técnicas clave."
+        intro="Información útil para áreas de compras, mantenimiento, ingeniería y operación."
+      />
+
+      <div class="table-scroll">
+        <table class="prose-table" style="min-width:0">
+          <thead>
+            <tr>
+              <th scope="col">Parámetro</th>
+              <th scope="col">Especificación</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              transformerTechnicalBlocks.map((block) => (
+                <tr>
+                  <td>{block.title}</td>
+                  <td>{block.body}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="gallery" style="margin-top:32px">
+        {
+          gallery.map((image) => (
+            <img
+              src={image}
+              alt="Transformadores Generax"
+              loading="lazy"
+              width="320"
+              height="320"
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split split--form">
+      <div>
+        <SectionHead
+          index="03"
+          label="Solicitud de cotización"
+          title="Qué información conviene incluir."
+          single={true}
+        />
+        <p class="text-soft" style="max-width:54ch">
+          Con estos datos podemos definir alcance y especificación desde la primera conversación,
+          tanto para producto estándar como para desarrollos a medida.
+        </p>
+        <ul class="plainlist" style="margin-top:24px">
+          <li>Capacidad requerida en kVA.</li>
+          <li>Voltajes de entrada y salida.</li>
+          <li>Configuración monofásica o trifásica.</li>
+          <li>Tipo de instalación: interior, exterior, pedestal o poste.</li>
+          <li>Ambiente de operación y condiciones del sitio.</li>
+          <li>Norma o condicionante específica del proyecto.</li>
+        </ul>
+
+        <p style="margin-top:28px">
+          <a class="link-arrow" href="/blog/tipos-de-transformadores-industriales/">
+            Leer la guía por tipo de transformador
+          </a>
+        </p>
+      </div>
+
+      <QuoteForm
+        source="transformadores-sidebar"
+        title="Solicitar cotización de transformador"
+        intro="Comparte capacidad, voltajes, tipo de instalación y condiciones del proyecto para atenderte mejor."
+      />
+    </div>
+  </section>
+
+  <section class="band band--alt">
+    <div class="wrap wrap--narrow">
+      <SectionHead
+        index="04"
+        label="FAQ"
+        title="Preguntas clave para esta vertical."
+        intro="Resolvemos dudas comunes sobre materiales, especificación y fabricación a medida."
+      />
+      <FaqBlock items={transformerFaqs} />
+    </div>
+  </section>
+
+  <CtaStrip
+    label="Proyectos especiales"
+    title="Cotizamos soluciones estándar y desarrollos a medida."
+    message="Hola, necesito una cotización de un transformador Generax."
+    context="transformadores-cta-strip"
+  />
+</BaseLayout>

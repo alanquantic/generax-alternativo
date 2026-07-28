@@ -1,0 +1,62 @@
+---
+import type { Product } from "../data/catalog";
+import { buildProductWhatsAppUrl } from "../data/site";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const whatsappUrl = buildProductWhatsAppUrl(product.shortName);
+const href = `/catalogo/${product.routeSlug}/`;
+---
+
+<article class="equip">
+  <div class="equip__media">
+    <img src={product.image} alt={product.shortName} loading="lazy" width="600" height="450" />
+    <span class="equip__tag">{product.fuel}</span>
+  </div>
+
+  <div class="equip__body">
+    <p class="equip__seg">{product.segment}</p>
+    <h3 class="equip__title"><a href={href}>{product.shortName}</a></h3>
+
+    <dl class="equip__specs">
+      <div>
+        <dt>Capacidad</dt>
+        <dd>{product.capacityKw} kW{product.kva ? ` / ${product.kva} kVA` : ""}</dd>
+      </div>
+      <div>
+        <dt>Voltaje</dt>
+        <dd>{product.voltage}</dd>
+      </div>
+      <div>
+        <dt>Motor</dt>
+        <dd>{product.motor}</dd>
+      </div>
+      <div>
+        <dt>Frecuencia</dt>
+        <dd>{product.frequency}</dd>
+      </div>
+    </dl>
+
+    <div class="equip__foot">
+      <div class="price">
+        <span>Precio publicado</span>
+        <strong>{product.formattedPrice}</strong>
+      </div>
+      <div class="stack-sm" style="display:grid;gap:8px">
+        <a class="btn btn--outline btn--sm" href={href}>Ficha</a>
+        <a
+          class="btn btn--solid btn--sm"
+          href={whatsappUrl}
+          target="_blank"
+          rel="noreferrer"
+          data-whatsapp-context={`equip-card-${product.routeSlug}`}
+        >
+          Cotizar
+        </a>
+      </div>
+    </div>
+  </div>
+</article>

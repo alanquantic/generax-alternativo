@@ -1,0 +1,135 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import PostRow from "../../components/PostRow.astro";
+import CtaStrip from "../../components/CtaStrip.astro";
+import { blogCategories, sortedPosts } from "../../data/blog";
+import {
+  blogSchema,
+  breadcrumbSchema,
+  itemListSchema,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from "../../data/schema";
+
+const [featured, ...rest] = sortedPosts;
+
+const schema = [
+  organizationSchema(),
+  websiteSchema(),
+  blogSchema(),
+  webPageSchema({
+    name: "Blog técnico | GENERAX",
+    description:
+      "Artículos sobre selección de capacidad, combustibles, transformadores industriales, aplicaciones por industria y servicios de postventa.",
+    path: "/blog/",
+    type: "CollectionPage",
+    image: featured.image,
+    speakableSelectors: [".masthead__title", ".masthead__lede"],
+  }),
+  breadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Blog", path: "/blog/" },
+  ]),
+  itemListSchema(
+    "Artículos del blog GENERAX",
+    sortedPosts.map((post) => ({ name: post.title, path: `/blog/${post.slug}/` })),
+  ),
+];
+---
+
+<BaseLayout
+  title="Blog técnico | GENERAX"
+  description="Artículos sobre selección de capacidad, combustibles, transformadores industriales, aplicaciones por industria y servicios de postventa."
+  path="/blog/"
+  image={featured.image}
+  imageAlt={featured.imageAlt}
+  schema={schema}
+>
+  <div class="wrap"><Crumbs items={[{ label: "Blog" }]} /></div>
+
+  <section class="masthead" style="padding-top:24px">
+    <div class="wrap">
+      <div class="masthead__grid">
+        <div>
+          <p class="label"><span class="label__rule"></span>Blog técnico</p>
+          <h1 class="masthead__title">Criterios de energía, explicados.</h1>
+          <p class="masthead__lede">
+            Cinco artículos que ordenan la información del catálogo, las aplicaciones y los
+            servicios en formato de lectura: capacidad, combustible, transformadores, sectores y
+            postventa.
+          </p>
+          <div class="masthead__actions">
+            <a class="btn btn--ink" href={`/blog/${featured.slug}/`}>Leer el más reciente</a>
+            <a class="btn btn--outline" href="/catalogo/">Ir al catálogo</a>
+          </div>
+        </div>
+
+        <figure class="masthead__figure">
+          <img
+            src={featured.image}
+            alt={featured.imageAlt}
+            loading="eager"
+            fetchpriority="high"
+            width="900"
+            height="720"
+          />
+          <figcaption class="masthead__stamp">{sortedPosts.length} artículos</figcaption>
+        </figure>
+      </div>
+
+      <div class="ticker" style="margin-top:44px;border-top:1px solid var(--line)">
+        {blogCategories.map((category) => <span>{category}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--flush">
+    <div class="wrap">
+      <SectionHead
+        index="01"
+        label="Destacado"
+        title={featured.title}
+        intro={featured.excerpt}
+      />
+
+      <a class="figure-lead" href={`/blog/${featured.slug}/`} style="display:block">
+        <img src={featured.image} alt={featured.imageAlt} loading="lazy" width="1200" height="675" />
+      </a>
+
+      <div class="post-meta" style="margin-top:20px">
+        <span class="post-meta__cat">{featured.category}</span>
+        <time datetime={featured.date}>{featured.dateLabel}</time>
+        <span>{featured.readingMinutes} min de lectura</span>
+      </div>
+
+      <p style="margin-top:20px">
+        <a class="link-arrow" href={`/blog/${featured.slug}/`}>Leer el artículo</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="band band--alt">
+    <div class="wrap">
+      <SectionHead
+        index="02"
+        label="Todos los artículos"
+        title="Archivo completo."
+        intro="Cada artículo enlaza de vuelta al catálogo, a las aplicaciones o a los servicios correspondientes."
+      />
+
+      <div class="post-list">
+        {rest.map((post) => <PostRow post={post} />)}
+      </div>
+    </div>
+  </section>
+
+  <CtaStrip
+    label="¿Ya tienes claro el criterio?"
+    title="Pasemos de la lectura a la cotización de tu proyecto."
+    message="Hola, leí el blog de Generax y necesito una cotización."
+    context="blog-cta-strip"
+  />
+</BaseLayout>

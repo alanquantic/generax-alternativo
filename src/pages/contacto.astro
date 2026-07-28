@@ -1,0 +1,134 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Crumbs from "../components/Crumbs.astro";
+import SectionHead from "../components/SectionHead.astro";
+import QuoteForm from "../components/QuoteForm.astro";
+import FaqBlock from "../components/FaqBlock.astro";
+import { buildWhatsAppUrl, commercialPromises, homeFaqs, quoteChecklist, siteConfig, telHref } from "../data/site";
+import {
+  breadcrumbSchema,
+  faqSchema,
+  organizationSchema,
+  serviceSchema,
+  webPageSchema,
+  websiteSchema,
+} from "../data/schema";
+
+const whatsappUrl = buildWhatsAppUrl();
+
+const schema = [
+  organizationSchema(),
+  websiteSchema(),
+  webPageSchema({
+    name: "Contacto y cotización | GENERAX",
+    description:
+      "Solicita una cotización de generadores, transformadores o servicios en México. Comparte los datos de tu proyecto y recibe atención comercial.",
+    path: "/contacto/",
+    type: "ContactPage",
+    speakableSelectors: [".masthead__title", ".masthead__lede"],
+  }),
+  breadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Contacto", path: "/contacto/" },
+  ]),
+  serviceSchema(
+    "Cotización y contacto comercial",
+    "Solicitud de cotización para generadores, transformadores y servicios con atención comercial en México.",
+    "/contacto/",
+  ),
+  faqSchema(homeFaqs, "/contacto/"),
+];
+---
+
+<BaseLayout
+  title="Contacto y cotización | GENERAX"
+  description="Solicita una cotización de generadores, transformadores o servicios en México. Comparte los datos de tu proyecto y recibe atención comercial."
+  path="/contacto/"
+  schema={schema}
+>
+  <div class="wrap"><Crumbs items={[{ label: "Contacto" }]} /></div>
+
+  <section class="masthead" style="padding-top:24px">
+    <div class="wrap">
+      <div class="masthead__grid">
+        <div>
+          <p class="label"><span class="label__rule"></span>Cotización</p>
+          <h1 class="masthead__title">Solicita una cotización para tu proyecto de energía.</h1>
+          <p class="masthead__lede">
+            Compártenos los datos principales de tu operación y te ayudamos a dimensionar la
+            solución adecuada para tu proyecto.
+          </p>
+          <div class="masthead__actions">
+            <a
+              class="btn btn--solid"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              data-whatsapp-context="contacto-hero-primary"
+            >
+              WhatsApp {siteConfig.whatsappDisplay}
+            </a>
+            <a class="btn btn--outline" href={telHref()}>{siteConfig.telephone}</a>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="font-size:1.24rem">Atención comercial</h2>
+          <ul class="plainlist" style="margin-top:16px">
+            {commercialPromises.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split split--form">
+      <div>
+        <SectionHead
+          index="01"
+          label="Información útil"
+          title="Qué conviene compartir para cotizar mejor."
+          single={true}
+        />
+        <p class="text-soft" style="max-width:52ch">
+          Si todavía no tienes todos los datos, podemos ayudarte a definirlos.
+        </p>
+        <ul class="plainlist" style="margin-top:24px">
+          {quoteChecklist.map((item) => <li>{item}</li>)}
+        </ul>
+
+        <div class="stack-md" style="margin-top:40px">
+          <h3 style="font-size:1.14rem">Canales directos</h3>
+          <ul class="plainlist">
+            <li><a href={telHref()}>Teléfono {siteConfig.telephone}</a></li>
+            <li>
+              <a href={whatsappUrl} target="_blank" rel="noreferrer" data-whatsapp-context="contacto-lista">
+                WhatsApp {siteConfig.whatsappDisplay}
+              </a>
+            </li>
+            <li>México · Proyectos industriales y comerciales</li>
+          </ul>
+        </div>
+      </div>
+
+      <QuoteForm
+        source="contact-page"
+        title="Solicita una cotización"
+        intro="Completa los datos básicos y te atenderemos por WhatsApp para continuar con tu solicitud."
+      />
+    </div>
+  </section>
+
+  <section class="band band--alt">
+    <div class="wrap wrap--narrow">
+      <SectionHead
+        index="02"
+        label="Antes de escribir"
+        title="Preguntas frecuentes."
+        intro="Respuestas rápidas sobre el tipo de proyectos, combustibles, transformadores y canales de atención."
+      />
+      <FaqBlock items={homeFaqs} />
+    </div>
+  </section>
+</BaseLayout>

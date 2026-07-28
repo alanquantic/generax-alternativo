@@ -1,0 +1,73 @@
+---
+import type { Product } from "../data/catalog";
+
+interface Props {
+  items: Product[];
+}
+
+const { items } = Astro.props;
+
+/**
+ * Eje de capacidades. Las posiciones son logarítmicas: con escala lineal los
+ * equipos de 20 y 50 kW se amontonarían contra el extremo izquierdo.
+ */
+const min = Math.log10(items[0].capacityKw);
+const max = Math.log10(items[items.length - 1].capacityKw);
+const span = max - min || 1;
+
+// Se deja margen en los extremos para que las etiquetas del primer y del
+// último equipo no queden cortadas contra el borde del contenedor.
+const INSET = 5;
+
+const ticks = items.map((product, index) => ({
+  product,
+  x: INSET + ((Math.log10(product.capacityKw) - min) / span) * (100 - INSET * 2),
+  side: index % 2 === 0 ? "up" : "down",
+}));
+
+const segments = [
+  "Respaldo comercial",
+  "Industrial media",
+  "Operación crítica",
+  "Alta demanda",
+];
+---
+
+<section class="scale" aria-labelledby="scale-title">
+  <div class="scale__head">
+    <div>
+      <p class="label"><span class="label__rule"></span>Selector por capacidad</p>
+      <h2 id="scale-title" class="scale__title">De 20 kW a 500 kW en una sola escala.</h2>
+    </div>
+    <p class="scale__hint">Toca cualquier punto para abrir su ficha técnica.</p>
+  </div>
+
+  <div class="scale__scroll">
+    <div class="scale__plot">
+      <span class="scale__line" aria-hidden="true"></span>
+
+      <ul class="scale__ticks">
+        {
+          ticks.map((tick) => (
+            <li
+              class:list={["scale__tick", `scale__tick--${tick.side}`]}
+              style={`--x:${tick.x}%`}
+            >
+              <a href={`/catalogo/${tick.product.routeSlug}/`}>
+                <span class="scale__dot" aria-hidden="true" />
+                <span class="scale__label">
+                  <strong>{tick.product.capacityKw} kW</strong>
+                  <small>{tick.product.formattedPrice}</small>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="scale__legend" aria-hidden="true">
+      {segments.map((segment) => <span>{segment}</span>)}
+    </div>
+  </div>
+</section>

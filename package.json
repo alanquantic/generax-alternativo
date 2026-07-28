@@ -1,0 +1,18 @@
+{
+  "name": "generax-alt",
+  "version": "1.0.0",
+  "description": "Versión alternativa del sitio B2B de Generax: misma información, estructura y acomodo distintos, con blog editorial",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.0",
+    "astro": "^5.18.0"
+  }
+}

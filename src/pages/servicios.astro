@@ -1,0 +1,206 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Crumbs from "../components/Crumbs.astro";
+import SectionHead from "../components/SectionHead.astro";
+import IndexList from "../components/IndexList.astro";
+import QuoteForm from "../components/QuoteForm.astro";
+import CtaStrip from "../components/CtaStrip.astro";
+import {
+  buildWhatsAppUrl,
+  commercialPromises,
+  processSteps,
+  serviceOffers,
+} from "../data/site";
+import {
+  breadcrumbSchema,
+  offerCatalogSchema,
+  organizationSchema,
+  serviceSchema,
+  webPageSchema,
+  websiteSchema,
+} from "../data/schema";
+
+const whatsappUrl = buildWhatsAppUrl("Hola, necesito apoyo con servicios y postventa Generax.");
+
+const stepDetails = [
+  { title: "Diagnóstico", body: "Diagnóstico comercial y técnico del proyecto." },
+  { title: "Definición", body: "Definición de capacidad, combustible, transferencia y alcance." },
+  { title: "Cotización", body: "Cotización y coordinación comercial." },
+  { title: "Arranque", body: "Coordinación de puesta en marcha y postventa." },
+];
+
+const schema = [
+  organizationSchema(),
+  websiteSchema(),
+  webPageSchema({
+    name: "Servicios y postventa | GENERAX",
+    description:
+      "Servicios asociados a proyectos de energía: dimensionamiento, arranque, mantenimiento y postventa.",
+    path: "/servicios/",
+    image: "/media/generador-generax-200-KW-4.jpeg",
+    speakableSelectors: [".masthead__title", ".masthead__lede"],
+  }),
+  breadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Servicios", path: "/servicios/" },
+  ]),
+  serviceSchema(
+    "Servicios técnicos y acompañamiento comercial",
+    "Dimensionamiento, puesta en marcha, mantenimiento y postventa para proyectos de energía y continuidad operativa.",
+    "/servicios/",
+  ),
+  offerCatalogSchema(
+    "Servicios GENERAX",
+    serviceOffers.map((service) => ({
+      name: service.title,
+      description: service.body,
+      path: "/servicios/",
+    })),
+  ),
+];
+---
+
+<BaseLayout
+  title="Servicios y postventa | GENERAX"
+  description="Servicios asociados a proyectos de energía: dimensionamiento, arranque, mantenimiento y postventa."
+  path="/servicios/"
+  image="/media/generador-generax-200-KW-4.jpeg"
+  imageAlt="Generadores Generax en almacén listos para puesta en marcha y servicio"
+  schema={schema}
+>
+  <div class="wrap"><Crumbs items={[{ label: "Servicios" }]} /></div>
+
+  <section class="masthead" style="padding-top:24px">
+    <div class="wrap">
+      <div class="masthead__grid">
+        <div>
+          <p class="label"><span class="label__rule"></span>Servicios y postventa</p>
+          <h1 class="masthead__title">Puesta en marcha, mantenimiento y soporte.</h1>
+          <p class="masthead__lede">
+            Acompañamos a nuestros clientes desde la selección del equipo hasta el arranque y el
+            seguimiento postventa para sostener la continuidad operativa.
+          </p>
+          <div class="masthead__actions">
+            <a
+              class="btn btn--solid"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              data-whatsapp-context="servicios-hero-primary"
+            >
+              Solicitar atención por WhatsApp
+            </a>
+            <a class="btn btn--outline" href="#proceso">Ver el proceso</a>
+          </div>
+        </div>
+
+        <figure class="masthead__figure">
+          <img
+            src="/media/generador-generax-200-KW-4.jpeg"
+            alt="Generadores Generax en almacén listos para puesta en marcha y servicio"
+            loading="eager"
+            fetchpriority="high"
+            width="900"
+            height="720"
+          />
+          <figcaption class="masthead__stamp">4 servicios · 4 pasos</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <SectionHead
+        index="01"
+        label="Oferta de servicio"
+        title="Servicios que complementan cada proyecto."
+        intro="Además de la venta del equipo, damos seguimiento técnico y comercial para reducir riesgos en la operación."
+      />
+      <IndexList items={serviceOffers} />
+    </div>
+  </section>
+
+  <section id="proceso" class="band band--alt">
+    <div class="wrap split">
+      <div>
+        <SectionHead
+          index="02"
+          label="Proceso de atención"
+          title="Cómo acompañamos cada proyecto."
+          single={true}
+        />
+        <p class="text-soft" style="max-width:52ch;margin-bottom:36px">
+          Buscamos que la transición desde la cotización hasta el arranque sea clara y ordenada.
+        </p>
+
+        <ol class="steps">
+          {
+            stepDetails.map((step) => (
+              <li>
+                <strong>{step.title}</strong>
+                {step.body}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div>
+        <div class="figure-lead">
+          <img
+            src="/media/generador-generax-200-KW-5.jpeg"
+            alt="Equipo y operación comercial de Generax"
+            loading="lazy"
+            width="900"
+            height="506"
+          />
+        </div>
+
+        <h3 style="margin-top:32px;font-size:1.2rem">Compromisos de atención comercial</h3>
+        <ul class="plainlist" style="margin-top:16px">
+          {commercialPromises.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split split--form">
+      <div>
+        <SectionHead
+          index="03"
+          label="Mantenimiento"
+          title="Planes que se ajustan a la operación, no al calendario."
+          single={true}
+        />
+        <p class="text-soft" style="max-width:54ch">
+          Los planes de mantenimiento preventivo se construyen por horas de uso, criticidad y
+          condiciones del sitio, con el objetivo de reducir paros no programados.
+        </p>
+        <ul class="plainlist" style="margin-top:24px">
+          {processSteps.map((step) => <li>{step}</li>)}
+        </ul>
+
+        <p style="margin-top:28px">
+          <a class="link-arrow" href="/blog/del-dimensionamiento-a-la-postventa/">
+            Leer cómo se acompaña un proyecto de principio a fin
+          </a>
+        </p>
+      </div>
+
+      <QuoteForm
+        source="servicios-sidebar"
+        title="Solicitar seguimiento técnico-comercial"
+        intro="Ideal para proyectos que requieren mantenimiento, puesta en marcha o soporte posterior a la venta."
+      />
+    </div>
+  </section>
+
+  <CtaStrip
+    label="Postventa"
+    title="La propuesta de valor no termina con la venta."
+    message="Hola, necesito apoyo con servicios y postventa Generax."
+    context="servicios-cta-strip"
+  />
+</BaseLayout>

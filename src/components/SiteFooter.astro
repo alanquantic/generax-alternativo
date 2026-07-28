@@ -1,0 +1,47 @@
+---
+import { buildWhatsAppUrl, footerNavigation, siteConfig, telHref } from "../data/site";
+
+const whatsappUrl = buildWhatsAppUrl();
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" aria-label="Ir al inicio de Generax">
+          <img src={siteConfig.logo} alt="GENERAX Power" width="140" height="36" />
+        </a>
+        <p>
+          Generadores, transformadores y servicios para continuidad operativa en industria, comercio
+          e infraestructura crítica.
+        </p>
+      </div>
+
+      {
+        footerNavigation.map((column) => (
+          <div class="footer-col">
+            <h4>{column.title}</h4>
+            {column.links.map((link) => (
+              <a href={link.href}>{link.label}</a>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="footer-col" style="margin-top:32px">
+      <h4>Contacto comercial</h4>
+      <a href={telHref()}>{siteConfig.telephone}</a>
+      <a href={whatsappUrl} target="_blank" rel="noreferrer" data-whatsapp-context="footer">
+        WhatsApp {siteConfig.whatsappDisplay}
+      </a>
+      <span>México · Proyectos industriales y comerciales</span>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {year} {siteConfig.legalName}</span>
+      <span>{siteConfig.tagline}</span>
+    </div>
+  </div>
+</footer>

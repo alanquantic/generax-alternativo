@@ -1,0 +1,28 @@
+---
+import type { Post } from "../data/blog";
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const href = `/blog/${post.slug}/`;
+---
+
+<a class="post-row" href={href}>
+  <div class="post-row__media">
+    <img src={post.image} alt={post.imageAlt} loading="lazy" width="400" height="250" />
+  </div>
+
+  <div>
+    <div class="post-meta">
+      <span class="post-meta__cat">{post.category}</span>
+      <time datetime={post.date}>{post.dateLabel}</time>
+      <span>{post.readingMinutes} min de lectura</span>
+    </div>
+    <h3 class="post-row__title">{post.title}</h3>
+    <p class="post-row__excerpt">{post.excerpt}</p>
+  </div>
+
+  <span class="post-row__go" aria-hidden="true">→</span>
+</a>

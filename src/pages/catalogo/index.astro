@@ -1,0 +1,338 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import EquipCard from "../../components/EquipCard.astro";
+import EquipTable from "../../components/EquipTable.astro";
+import FaqBlock from "../../components/FaqBlock.astro";
+import QuoteForm from "../../components/QuoteForm.astro";
+import CtaStrip from "../../components/CtaStrip.astro";
+import {
+  catalogFilters,
+  cheapestProduct,
+  dieselProducts,
+  gasProducts,
+  generatorComparisons,
+  priciestProduct,
+  products,
+} from "../../data/catalog";
+import { buildWhatsAppUrl, generatorFaqs } from "../../data/site";
+import {
+  breadcrumbSchema,
+  faqSchema,
+  itemListSchema,
+  organizationSchema,
+  serviceSchema,
+  webPageSchema,
+  websiteSchema,
+} from "../../data/schema";
+
+const whatsappUrl = buildWhatsAppUrl("Hola, necesito una cotización de un generador Generax.");
+
+const highlights = [
+  { value: `${products.length}`, label: "productos activos en catálogo" },
+  { value: "20 – 500 kW", label: "rango de capacidad disponible" },
+  {
+    value: `${cheapestProduct.formattedPrice} – ${priciestProduct.formattedPrice}`,
+    label: "precios publicados en USD",
+  },
+  { value: `${dieselProducts.length} / ${gasProducts.length}`, label: "equipos diésel / gas LP y natural" },
+];
+
+const schema = [
+  organizationSchema(),
+  websiteSchema(),
+  webPageSchema({
+    name: "Catálogo de generadores | GENERAX",
+    description:
+      "Catálogo unificado de generadores eléctricos Generax: capacidades de 20 kW a 500 kW, opciones diésel y gas, precios publicados y ficha individual por equipo.",
+    path: "/catalogo/",
+    type: "CollectionPage",
+    image: "/media/Generador-Generax-12.jpeg",
+    speakableSelectors: [".masthead__title", ".masthead__lede"],
+  }),
+  breadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Catálogo", path: "/catalogo/" },
+  ]),
+  serviceSchema(
+    "Generadores eléctricos industriales en México",
+    "Catálogo consultivo de generadores eléctricos para respaldo, operación crítica e infraestructura industrial.",
+    "/catalogo/",
+  ),
+  faqSchema(generatorFaqs, "/catalogo/"),
+  itemListSchema(
+    "Catálogo de generadores GENERAX",
+    products.map((product) => ({
+      name: product.shortName,
+      path: `/catalogo/${product.routeSlug}/`,
+    })),
+  ),
+];
+---
+
+<BaseLayout
+  title="Catálogo de generadores | GENERAX"
+  description="Catálogo unificado de generadores eléctricos Generax: capacidades de 20 kW a 500 kW, opciones diésel y gas, precios publicados y ficha individual por equipo."
+  path="/catalogo/"
+  image="/media/Generador-Generax-12.jpeg"
+  imageAlt="Generador Generax industrial del catálogo B2B"
+  schema={schema}
+>
+  <div class="wrap"><Crumbs items={[{ label: "Catálogo" }]} /></div>
+
+  <section class="masthead" style="padding-top:24px">
+    <div class="wrap">
+      <div class="masthead__grid">
+        <div>
+          <p class="label"><span class="label__rule"></span>Catálogo de equipos</p>
+          <h1 class="masthead__title">Generadores eléctricos industriales, con precio a la vista.</h1>
+          <p class="masthead__lede">
+            Tienda y catálogo técnico en una sola vista: capacidades desde 20 kW hasta 500 kW,
+            opciones diésel y gas LP / natural, tablero automático, ATS y configuraciones
+            comerciales a medida.
+          </p>
+          <div class="masthead__actions">
+            <a class="btn btn--ink" href="#comparador">Ir al comparador</a>
+            <a
+              class="btn btn--outline"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              data-whatsapp-context="catalogo-hero-primary"
+            >
+              Cotizar por WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <figure class="masthead__figure">
+          <img
+            src="/media/Generador-Generax-12.jpeg"
+            alt="Generador Generax industrial del catálogo B2B"
+            loading="eager"
+            fetchpriority="high"
+            width="900"
+            height="720"
+          />
+          <figcaption class="masthead__stamp">Fotos reales del equipo</figcaption>
+        </figure>
+      </div>
+
+      <dl class="rail">
+        {
+          highlights.map((item) => (
+            <div class="rail__item">
+              <dt class="rail__value">{item.value}</dt>
+              <dd class="rail__label">{item.label}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- Comparador con filtros -->
+  <section id="comparador" class="band band--flush">
+    <div class="wrap">
+      <SectionHead
+        index="01"
+        label="Comparador"
+        title="Filtra por combustible y segmento de operación."
+        intro="La tabla y las fichas responden al mismo filtro. Compara capacidad, voltaje, motor, capacidad normal y precio publicado."
+      />
+
+      <div class="filters" data-filters>
+        <div class="filters__group" role="group" aria-label="Filtrar por combustible">
+          <span class="filters__legend">Combustible</span>
+          {
+            catalogFilters.fuel.map((option, index) => (
+              <button
+                class="chip"
+                type="button"
+                data-filter="fuel"
+                data-value={option.key}
+                aria-pressed={index === 0 ? "true" : "false"}
+              >
+                {option.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="filters__group" role="group" aria-label="Filtrar por segmento">
+          <span class="filters__legend">Segmento</span>
+          {
+            catalogFilters.segment.map((option, index) => (
+              <button
+                class="chip"
+                type="button"
+                data-filter="segment"
+                data-value={option.key}
+                aria-pressed={index === 0 ? "true" : "false"}
+              >
+                {option.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <output class="filters__count" data-count aria-live="polite">
+          {products.length} de {products.length} equipos
+        </output>
+      </div>
+
+      <EquipTable items={products} caption="Comparador de generadores" />
+
+      <p class="empty-state" data-empty hidden>
+        No hay equipos con esa combinación de filtros. Ajusta el combustible o el segmento.
+      </p>
+    </div>
+  </section>
+
+  <!-- Fichas -->
+  <section class="band band--alt">
+    <div class="wrap">
+      <SectionHead
+        index="02"
+        label="Fichas de producto"
+        title="Cada equipo tiene su propia ficha."
+        intro="Galería, especificaciones completas, capacidad normal y de emergencia, precio publicado y contacto comercial directo."
+      />
+
+      <div class="equip-grid" data-cards>
+        {products.map((product) => <EquipCard product={product} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Cómo elegir + formulario -->
+  <section class="band">
+    <div class="wrap split split--form">
+      <div>
+        <SectionHead
+          index="03"
+          label="Cómo elegir"
+          title="Capacidad, combustible y forma de operación."
+          single={true}
+        />
+        <p class="text-soft" style="max-width:52ch">
+          La selección correcta depende de la carga, la autonomía esperada y el impacto que una
+          falla eléctrica tiene sobre tu operación.
+        </p>
+
+        <ol class="steps" style="margin-top:32px">
+          {
+            generatorComparisons.map((item) => (
+              <li>
+                <strong>{item.label}</strong>
+                {item.details}
+              </li>
+            ))
+          }
+        </ol>
+
+        <p style="margin-top:28px">
+          <a class="link-arrow" href="/blog/como-elegir-la-capacidad-de-un-generador/">
+            Leer la guía completa de dimensionamiento
+          </a>
+        </p>
+      </div>
+
+      <QuoteForm
+        source="catalogo-sidebar"
+        title="Solicita una cotización de generador"
+        intro="Compártenos capacidad aproximada, combustible y tipo de operación para orientarte mejor."
+      />
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="band band--alt">
+    <div class="wrap wrap--narrow">
+      <SectionHead
+        index="04"
+        label="FAQ de decisión"
+        title="Dudas frecuentes antes de cotizar."
+        intro="Resolvemos preguntas comunes sobre selección, combustible, transferencia y operación."
+      />
+      <FaqBlock items={generatorFaqs} />
+    </div>
+  </section>
+
+  <CtaStrip
+    label="Atención comercial"
+    title="Te ayudamos a definir capacidad y combustible antes de cotizar."
+    message="Hola, necesito una cotización de un generador Generax."
+    context="catalogo-cta-strip"
+  />
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var bar = document.querySelector("[data-filters]");
+    if (!bar) return;
+
+    var state = { fuel: "todos", segment: "todos" };
+    var rows = Array.prototype.slice.call(document.querySelectorAll("[data-row]"));
+    var cards = Array.prototype.slice.call(document.querySelectorAll("[data-cards] .equip"));
+    var counter = document.querySelector("[data-count]");
+    var empty = document.querySelector("[data-empty]");
+    var total = rows.length;
+
+    /* Las tarjetas no llevan data-* propio: se derivan del orden del catálogo,
+       que es idéntico al de la tabla. */
+    rows.forEach(function (row, index) {
+      if (cards[index]) {
+        cards[index].dataset.fuel = row.dataset.fuel;
+        cards[index].dataset.segment = row.dataset.segment;
+      }
+    });
+
+    function matches(el) {
+      var okFuel = state.fuel === "todos" || el.dataset.fuel === state.fuel;
+      var okSegment = state.segment === "todos" || el.dataset.segment === state.segment;
+      return okFuel && okSegment;
+    }
+
+    function apply() {
+      var visible = 0;
+
+      rows.forEach(function (row) {
+        var show = matches(row);
+        row.classList.toggle("is-hidden", !show);
+        if (show) visible++;
+      });
+
+      cards.forEach(function (card) {
+        card.classList.toggle("is-hidden", !matches(card));
+      });
+
+      if (counter) counter.textContent = visible + " de " + total + " equipos";
+      if (empty) empty.hidden = visible !== 0;
+
+      if (typeof gtag === "function") {
+        gtag("event", "catalog_filter", {
+          event_category: "engagement",
+          fuel: state.fuel,
+          segment: state.segment,
+          results: visible,
+        });
+      }
+    }
+
+    bar.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-filter]");
+      if (!button) return;
+
+      var group = button.dataset.filter;
+      state[group] = button.dataset.value;
+
+      bar.querySelectorAll('[data-filter="' + group + '"]').forEach(function (sibling) {
+        sibling.setAttribute("aria-pressed", String(sibling === button));
+      });
+
+      apply();
+    });
+  })();
+</script>

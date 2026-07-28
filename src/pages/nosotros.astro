@@ -1,0 +1,177 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Crumbs from "../components/Crumbs.astro";
+import SectionHead from "../components/SectionHead.astro";
+import MetricRail from "../components/MetricRail.astro";
+import IndexList from "../components/IndexList.astro";
+import CtaStrip from "../components/CtaStrip.astro";
+import { buildWhatsAppUrl, companyDifferentiators, companyMetrics } from "../data/site";
+import {
+  breadcrumbSchema,
+  organizationSchema,
+  serviceSchema,
+  webPageSchema,
+  websiteSchema,
+} from "../data/schema";
+
+const whatsappUrl = buildWhatsAppUrl(
+  "Hola, quiero conocer más sobre Generax y sus soluciones de energía.",
+);
+
+const schema = [
+  organizationSchema(),
+  websiteSchema(),
+  webPageSchema({
+    name: "Nosotros | GENERAX",
+    description:
+      "Conoce la historia de Generax, su enfoque en continuidad operativa y su propuesta de valor para proyectos industriales y comerciales en México y Latinoamérica.",
+    path: "/nosotros/",
+    type: "AboutPage",
+    image: "/media/generador-generax-200-KW-5.jpeg",
+    speakableSelectors: [".masthead__title", ".masthead__lede", "#historia p"],
+  }),
+  breadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Nosotros", path: "/nosotros/" },
+  ]),
+  serviceSchema(
+    "Información corporativa y propuesta de valor",
+    "Historia, enfoque operativo y propuesta comercial de Generax para continuidad energética en México y Latinoamérica.",
+    "/nosotros/",
+  ),
+];
+---
+
+<BaseLayout
+  title="Nosotros | GENERAX"
+  description="Conoce la historia de Generax, su enfoque en continuidad operativa y su propuesta de valor para proyectos industriales y comerciales en México y Latinoamérica."
+  path="/nosotros/"
+  image="/media/generador-generax-200-KW-5.jpeg"
+  imageAlt="Equipo y operación comercial de Generax"
+  schema={schema}
+>
+  <div class="wrap"><Crumbs items={[{ label: "Nosotros" }]} /></div>
+
+  <section class="masthead" style="padding-top:24px">
+    <div class="wrap">
+      <div class="masthead__grid">
+        <div>
+          <p class="label"><span class="label__rule"></span>Empresa</p>
+          <h1 class="masthead__title">Historia, visión y propuesta de valor de Generax.</h1>
+          <p class="masthead__lede">
+            GENERAX nació con un propósito claro: garantizar el suministro de energía confiable para
+            industrias, comercios y proyectos en México y Latinoamérica.
+          </p>
+          <div class="masthead__actions">
+            <a
+              class="btn btn--solid"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              data-whatsapp-context="nosotros-hero-primary"
+            >
+              Hablar con Generax
+            </a>
+            <a class="btn btn--outline" href="#historia">Ver historia</a>
+          </div>
+        </div>
+
+        <figure class="masthead__figure">
+          <img
+            src="/media/generador-generax-200-KW-5.jpeg"
+            alt="Equipo y operación comercial de Generax"
+            loading="eager"
+            fetchpriority="high"
+            width="900"
+            height="720"
+          />
+          <figcaption class="masthead__stamp">México y Latinoamérica</figcaption>
+        </figure>
+      </div>
+
+      <MetricRail items={companyMetrics} />
+    </div>
+  </section>
+
+  <section id="historia" class="band band--flush">
+    <div class="wrap split">
+      <div>
+        <SectionHead
+          index="01"
+          label="Historia de Generax Power"
+          title="Cómo nació la marca."
+          single={true}
+        />
+        <div class="stack-md">
+          <p class="text-soft" style="max-width:60ch">
+            El origen de GENERAX combina experiencia técnica, visión comercial y un compromiso claro
+            con la calidad.
+          </p>
+          <p class="text-soft" style="max-width:60ch">
+            Conscientes de los retos energéticos en la región, un grupo de especialistas en
+            generación eléctrica y soluciones energéticas fundó GENERAX para atender necesidades
+            reales del mercado, desde aplicaciones residenciales hasta exigentes entornos
+            industriales.
+          </p>
+          <p class="text-soft" style="max-width:60ch">
+            El nombre GENERAX refleja potencia, continuidad y confianza. Cada equipo que se
+            comercializa está orientado a mantener operaciones activas, respaldado por atención
+            especializada y un enfoque práctico de solución.
+          </p>
+        </div>
+      </div>
+
+      <div class="figure-lead">
+        <img
+          src="/media/Generadores-a-diesel-mexico-2-1536x1152-1.jpeg"
+          alt="Generadores Generax en operación"
+          loading="lazy"
+          width="900"
+          height="506"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--alt">
+    <div class="wrap">
+      <SectionHead
+        index="02"
+        label="Generax hoy"
+        title="Una marca enfocada en confianza, soporte y energía continua."
+        intro="Hoy la empresa se presenta como un aliado estratégico para operaciones donde la energía es crítica."
+      />
+      <IndexList items={companyDifferentiators} />
+    </div>
+  </section>
+
+  <section class="band band--ink">
+    <div class="wrap wrap--narrow" style="text-align:center">
+      <p class="label" style="justify-content:center">Mensaje de marca</p>
+      <blockquote
+        style="margin:24px 0 0;padding:0;border:0;font-size:clamp(1.5rem,3.2vw,2.4rem);font-weight:700;line-height:1.2;letter-spacing:-0.025em;color:#fff"
+      >
+        Más allá de vender generadores, GENERAX entrega confianza, soporte y soluciones reales de
+        energía.
+      </blockquote>
+      <p style="margin-top:28px">
+        <a
+          class="btn btn--solid"
+          href={whatsappUrl}
+          target="_blank"
+          rel="noreferrer"
+          data-whatsapp-context="nosotros-quote-band"
+        >
+          Iniciar conversación
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <CtaStrip
+    label="Siguiente paso"
+    title="Conoce el catálogo y las aplicaciones por industria."
+    message="Hola, quiero conocer más sobre Generax y sus soluciones de energía."
+    context="nosotros-cta-strip"
+  />
+</BaseLayout>

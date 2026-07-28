@@ -1,0 +1,79 @@
+---
+import type { Product } from "../data/catalog";
+import { buildProductWhatsAppUrl } from "../data/site";
+
+interface Props {
+  items: Product[];
+  caption?: string;
+  compact?: boolean;
+}
+
+const { items, caption, compact = false } = Astro.props;
+---
+
+<div class="table-scroll">
+  <table class="dt">
+    {caption && <caption>{caption}</caption>}
+    <thead>
+      <tr>
+        <th scope="col">Equipo</th>
+        <th scope="col">Capacidad</th>
+        <th scope="col">Combustible</th>
+        <th scope="col">Voltaje</th>
+        {!compact && <th scope="col">Motor</th>}
+        {!compact && <th scope="col">Cap. normal</th>}
+        <th scope="col">Precio</th>
+        {!compact && <th scope="col"><span class="sr-only">Acciones</span></th>}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        items.map((product) => (
+          <tr data-fuel={product.fuelKey} data-segment={product.segmentKey} data-row>
+            <td class="dt__name">
+              <a href={`/catalogo/${product.routeSlug}/`}>{product.shortName}</a>
+              <span class="dt__sub">{product.segment}</span>
+            </td>
+            <td class="dt__num">
+              {product.capacityKw} kW{product.kva ? ` / ${product.kva} kVA` : ""}
+            </td>
+            <td>{product.fuel}</td>
+            <td class="dt__num">{product.voltage}</td>
+            {!compact && <td>{product.motor}</td>}
+            {!compact && <td class="dt__num">{product.primeRating}</td>}
+            <td class="dt__price">{product.formattedPrice}</td>
+            {!compact && (
+              <td>
+                <div class="dt__actions">
+                  <a class="btn btn--outline btn--sm" href={`/catalogo/${product.routeSlug}/`}>
+                    Ficha
+                  </a>
+                  <a
+                    class="btn btn--solid btn--sm"
+                    href={buildProductWhatsAppUrl(product.shortName)}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-whatsapp-context={`table-${product.routeSlug}`}
+                  >
+                    Cotizar
+                  </a>
+                </div>
+              </td>
+            )}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>

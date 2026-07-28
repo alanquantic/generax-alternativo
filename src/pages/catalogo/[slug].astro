@@ -1,0 +1,258 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import EquipTable from "../../components/EquipTable.astro";
+import QuoteForm from "../../components/QuoteForm.astro";
+import { products } from "../../data/catalog";
+import { buildProductWhatsAppUrl, telHref } from "../../data/site";
+import {
+  breadcrumbSchema,
+  organizationSchema,
+  productSchema,
+  webPageSchema,
+  websiteSchema,
+} from "../../data/schema";
+
+export function getStaticPaths() {
+  return products.map((product) => ({
+    params: { slug: product.routeSlug },
+    props: { product },
+  }));
+}
+
+const { product } = Astro.props;
+
+const related = products
+  .filter((item) => item.routeSlug !== product.routeSlug)
+  .sort(
+    (left, right) =>
+      Math.abs(left.capacityKw - product.capacityKw) - Math.abs(right.capacityKw - product.capacityKw),
+  )
+  .slice(0, 3);
+
+const productWhatsappUrl = buildProductWhatsAppUrl(product.shortName);
+
+const sheetRows = [
+  { label: "Capacidad", value: `${product.capacityKw} kW${product.kva ? ` / ${product.kva} kVA` : ""}` },
+  { label: "Cap. normal", value: product.primeRating },
+  { label: "Cap. emergencia", value: product.standbyRating },
+  { label: "Combustible", value: product.fuel },
+  { label: "Voltaje", value: product.voltage },
+  { label: "Fases", value: product.phases },
+  { label: "Motor", value: product.motor },
+  { label: "Frecuencia", value: product.frequency },
+  { label: "Tablero", value: product.panel },
+  { label: "Garantía", value: product.warranty },
+].filter((row) => row.value && row.value !== "—");
+
+const schema = [
+  organizationSchema(),
+  websiteSchema(),
+  webPageSchema({
+    name: `${product.shortName} | GENERAX`,
+    description: product.summary,
+    path: `/catalogo/${product.routeSlug}/`,
+    image: product.image,
+    speakableSelectors: [".masthead__title", ".masthead__lede", ".spec-sheet"],
+  }),
+  breadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Catálogo", path: "/catalogo/" },
+    { name: product.shortName, path: `/catalogo/${product.routeSlug}/` },
+  ]),
+  productSchema(product),
+];
+---
+
+<BaseLayout
+  title={`${product.shortName} | GENERAX`}
+  description={product.summary}
+  path={`/catalogo/${product.routeSlug}/`}
+  image={product.image}
+  imageAlt={product.shortName}
+  ogType="product"
+  schema={schema}
+>
+  <script
+    is:inline
+    define:vars={{
+      _pi: product.id,
+      _pn: product.shortName,
+      _ps: product.segment,
+      _pp: product.price,
+      _pc: product.currency,
+      _pk: product.capacityKw,
+      _pf: product.fuel,
+    }}
+  >
+    if (typeof gtag === "function") {
+      gtag("event", "view_item", {
+        currency: _pc || "MXN",
+        value: _pp,
+        items: [{ item_id: String(_pi), item_name: _pn, item_category: _ps, price: _pp, quantity: 1 }],
+        capacity_kw: _pk,
+        fuel_type: _pf,
+        content_group: "product-detail",
+      });
+    }
+    window.dataLayer.push({
+      event: "view_item",
+      product_id: _pi,
+      product_name: _pn,
+      product_segment: _ps,
+      product_price: _pp,
+      product_capacity_kw: _pk,
+      product_fuel: _pf,
+    });
+  </script>
+
+  <div class="wrap">
+    <Crumbs
+      items={[{ label: "Catálogo", href: "/catalogo/" }, { label: `${product.capacityKw} kW` }]}
+    />
+  </div>
+
+  <section class="band band--flush" style="padding-top:32px">
+    <div class="wrap sheet">
+      <!-- Columna principal -->
+      <div>
+        <p class="label"><span class="label__rule"></span>{product.segment}</p>
+        <h1 class="masthead__title" style="font-size:clamp(2.1rem,4.4vw,3.4rem);margin-top:16px">
+          {product.shortName}
+        </h1>
+        <p class="masthead__lede">{product.summary}</p>
+
+        <div class="figure-lead" style="margin-top:32px">
+          <img
+            src={product.image}
+            alt={product.shortName}
+            loading="eager"
+            fetchpriority="high"
+            width="1200"
+            height="675"
+          />
+        </div>
+
+        {
+          product.gallery.length > 1 && (
+            <div class="gallery" style="margin-top:12px">
+              {product.gallery.slice(0, 4).map((image) => (
+                <img src={image} alt={product.shortName} loading="lazy" width="240" height="240" />
+              ))}
+            </div>
+          )
+        }
+
+        <div class="stack-lg" style="margin-top:48px">
+          <div>
+            <SectionHead
+              index="01"
+              label="Especificaciones"
+              title="Ficha técnica completa."
+              single={true}
+            />
+            <ul class="plainlist">
+              {product.specs.map((spec) => <li>{spec}</li>)}
+            </ul>
+          </div>
+
+          {
+            product.narrative.length > 0 && (
+              <div>
+                <SectionHead
+                  index="02"
+                  label="Descripción"
+                  title="Sobre este tipo de equipo."
+                  single={true}
+                />
+                <div class="stack-md">
+                  {product.narrative.map((paragraph) => (
+                    <p class="text-soft" style="max-width:66ch">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+
+          <div>
+            <SectionHead
+              index={product.narrative.length > 0 ? "03" : "02"}
+              label="Aplicaciones sugeridas"
+              title="Usos recomendados para esta capacidad."
+              single={true}
+            />
+            <p class="text-soft" style="max-width:60ch;margin-bottom:20px">
+              Este equipo suele cotizarse en operaciones donde la continuidad eléctrica es
+              prioritaria.
+            </p>
+            <ul class="plainlist">
+              {product.useCases.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hoja de especificación pegajosa -->
+      <aside class="sheet__aside">
+        <div class="spec-sheet">
+          <div class="spec-sheet__head">
+            <span>Precio publicado · {product.currency}</span>
+            <strong>{product.formattedPrice}</strong>
+          </div>
+
+          <dl class="spec-sheet__rows">
+            {
+              sheetRows.map((row) => (
+                <div class="spec-sheet__row">
+                  <dt>{row.label}</dt>
+                  <dd>{row.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+
+          <div class="spec-sheet__foot">
+            <a
+              class="btn btn--solid btn--block"
+              href={productWhatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              data-whatsapp-context={`product-sheet-${product.routeSlug}`}
+            >
+              Cotizar por WhatsApp
+            </a>
+            <a class="btn btn--outline btn--block" href={telHref()}>Llamar a ventas</a>
+          </div>
+        </div>
+
+        <p class="text-soft" style="font-size:0.9rem">
+          ¿Necesitas comparar con otra capacidad?
+          <a class="link-arrow" href="/catalogo/#comparador" style="margin-left:6px">Abrir comparador</a>
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="band band--alt">
+    <div class="wrap split split--form">
+      <div>
+        <SectionHead
+          index="04"
+          label="Capacidades cercanas"
+          title="Compara antes de decidir."
+          single={true}
+        />
+        <EquipTable items={related} compact={true} />
+      </div>
+
+      <QuoteForm
+        source={`product-${product.routeSlug}`}
+        title={`Cotizar ${product.capacityKw} kW`}
+        intro="Te atendemos por WhatsApp para revisar capacidad, fecha de entrega, instalación y necesidades de tu proyecto."
+      />
+    </div>
+  </section>
+</BaseLayout>

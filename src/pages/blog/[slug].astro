@@ -1,0 +1,220 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import EquipTable from "../../components/EquipTable.astro";
+import FaqBlock from "../../components/FaqBlock.astro";
+import PostRow from "../../components/PostRow.astro";
+import { getRelated, posts } from "../../data/blog";
+import { dieselProducts, gasProducts, products } from "../../data/catalog";
+import { buildWhatsAppUrl, telHref } from "../../data/site";
+import {
+  blogPostingSchema,
+  blogSchema,
+  breadcrumbSchema,
+  faqSchema,
+  organizationSchema,
+  webPageSchema,
+  websiteSchema,
+} from "../../data/schema";
+
+export function getStaticPaths() {
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+
+const headings = post.blocks.filter((block) => block.type === "h2") as Extract<
+  (typeof post.blocks)[number],
+  { type: "h2" }
+>[];
+
+const toc = [
+  ...headings.map((heading) => ({ id: heading.id, text: heading.text })),
+  ...(post.faqs.length > 0 ? [{ id: "preguntas-frecuentes", text: "Preguntas frecuentes" }] : []),
+];
+
+const related = getRelated(post);
+const whatsappUrl = buildWhatsAppUrl(`Hola, leí "${post.title}" y necesito una cotización.`);
+
+function catalogFor(filter: "todos" | "diesel" | "gas") {
+  if (filter === "diesel") return dieselProducts;
+  if (filter === "gas") return gasProducts;
+  return products;
+}
+
+const schema = [
+  organizationSchema(),
+  websiteSchema(),
+  blogSchema(),
+  webPageSchema({
+    name: post.title,
+    description: post.excerpt,
+    path: `/blog/${post.slug}/`,
+    image: post.image,
+    datePublished: post.date,
+    dateModified: post.date,
+    speakableSelectors: [".masthead__title", ".masthead__lede"],
+  }),
+  breadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Blog", path: "/blog/" },
+    { name: post.headline, path: `/blog/${post.slug}/` },
+  ]),
+  blogPostingSchema(post),
+  ...(post.faqs.length > 0 ? [faqSchema(post.faqs, `/blog/${post.slug}/`)] : []),
+];
+---
+
+<BaseLayout
+  title={`${post.title} | GENERAX`}
+  description={post.excerpt}
+  path={`/blog/${post.slug}/`}
+  image={post.image}
+  imageAlt={post.imageAlt}
+  ogType="article"
+  datePublished={post.date}
+  dateModified={post.date}
+  schema={schema}
+>
+  <div class="wrap">
+    <Crumbs items={[{ label: "Blog", href: "/blog/" }, { label: post.headline }]} />
+  </div>
+
+  <section class="masthead" style="padding-top:20px">
+    <div class="wrap">
+      <div class="post-hero">
+        <div>
+          <div class="post-meta">
+            <span class="post-meta__cat">{post.category}</span>
+            <time datetime={post.date}>{post.dateLabel}</time>
+            <span>{post.readingMinutes} min de lectura</span>
+          </div>
+          <h1 class="masthead__title" style="font-size:clamp(2.1rem,4.6vw,3.5rem);margin-top:18px">
+            {post.title}
+          </h1>
+          <p class="masthead__lede">{post.excerpt}</p>
+        </div>
+
+        <figure class="masthead__figure" style="aspect-ratio:4/3">
+          <img
+            src={post.image}
+            alt={post.imageAlt}
+            loading="eager"
+            fetchpriority="high"
+            width="900"
+            height="675"
+          />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--flush" style="padding-top:48px">
+    <div class="wrap article">
+      <aside class="toc">
+        <p class="toc__title">En este artículo</p>
+        <ol>
+          {toc.map((heading) => <li><a href={`#${heading.id}`}>{heading.text}</a></li>)}
+        </ol>
+      </aside>
+
+      <article class="prose">
+        {
+          post.blocks.map((block) => {
+            if (block.type === "p") return <p>{block.text}</p>;
+            if (block.type === "h2") return <h2 id={block.id}>{block.text}</h2>;
+            if (block.type === "h3") return <h3>{block.text}</h3>;
+            if (block.type === "ul") return <ul>{block.items.map((item) => <li>{item}</li>)}</ul>;
+            if (block.type === "ol") return <ol>{block.items.map((item) => <li>{item}</li>)}</ol>;
+            if (block.type === "quote") return <blockquote>{block.text}</blockquote>;
+
+            if (block.type === "note") {
+              return (
+                <div class="callout">
+                  <strong>{block.title}</strong>
+                  <p>{block.text}</p>
+                </div>
+              );
+            }
+
+            if (block.type === "table") {
+              return (
+                <div class="table-scroll">
+                  <table class="prose-table">
+                    {block.caption && (
+                      <caption
+                        style="caption-side:top;text-align:left;padding:14px 16px;font-family:var(--font-mono);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);border-bottom:1px solid var(--line)"
+                      >
+                        {block.caption}
+                      </caption>
+                    )}
+                    <thead>
+                      <tr>{block.head.map((cell) => <th scope="col">{cell}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {block.rows.map((row) => (
+                        <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            }
+
+            if (block.type === "catalog") {
+              return <EquipTable items={catalogFor(block.filter)} compact={true} />;
+            }
+
+            return null;
+          })
+        }
+
+        {
+          post.faqs.length > 0 && (
+            <>
+              <h2 id="preguntas-frecuentes">Preguntas frecuentes</h2>
+              <FaqBlock items={post.faqs} openFirst={false} />
+            </>
+          )
+        }
+
+        <div class="article-cta">
+          <h3>¿Quieres aplicar esto a tu proyecto?</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a
+              class="btn btn--solid"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              data-whatsapp-context={`article-${post.slug}`}
+            >
+              Cotizar por WhatsApp
+            </a>
+            <a class="btn btn--outline" href={telHref()}>Llamar a ventas</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  {
+    related.length > 0 && (
+      <section class="band band--alt">
+        <div class="wrap">
+          <p class="label">
+            <span class="label__rule" />
+            Seguir leyendo
+          </p>
+          <div class="post-list" style="margin-top:24px">
+            {related.map((item) => (
+              <PostRow post={item} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

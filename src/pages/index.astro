@@ -1,0 +1,309 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SectionHead from "../components/SectionHead.astro";
+import MetricRail from "../components/MetricRail.astro";
+import CapacityScale from "../components/CapacityScale.astro";
+import IndexList from "../components/IndexList.astro";
+import EquipTable from "../components/EquipTable.astro";
+import FaqBlock from "../components/FaqBlock.astro";
+import QuoteForm from "../components/QuoteForm.astro";
+import PostRow from "../components/PostRow.astro";
+import { products, cheapestProduct, priciestProduct } from "../data/catalog";
+import { sortedPosts } from "../data/blog";
+import {
+  buildWhatsAppUrl,
+  companyMetrics,
+  homeFaqs,
+  industrySolutions,
+  quoteChecklist,
+  siteConfig,
+  trustBar,
+  valueProps,
+} from "../data/site";
+import {
+  breadcrumbSchema,
+  faqSchema,
+  itemListSchema,
+  localBusinessSchema,
+  organizationSchema,
+  serviceSchema,
+  siteNavigationSchema,
+  webPageSchema,
+  websiteSchema,
+} from "../data/schema";
+
+const whatsappUrl = buildWhatsAppUrl(
+  "Hola, necesito una cotización para un generador o transformador Generax.",
+);
+
+const pillars = [
+  {
+    title: "Generadores",
+    body: "Diésel y gas LP / natural para respaldo u operación continua, de 20 kW a 500 kW.",
+    href: "/catalogo/",
+    cta: "Ver catálogo",
+  },
+  {
+    title: "Transformadores",
+    body: "Distribución, pedestal, poste, tipo seco y especiales a medida, de 5 kVA a 3000 kVA+.",
+    href: "/transformadores/",
+    cta: "Ver opciones",
+  },
+  {
+    title: "Servicios",
+    body: "Dimensionamiento, puesta en marcha, mantenimiento preventivo y postventa.",
+    href: "/servicios/",
+    cta: "Ver servicios",
+  },
+];
+
+const latestPosts = sortedPosts.slice(0, 3);
+
+const schema = [
+  organizationSchema(),
+  websiteSchema(),
+  localBusinessSchema(),
+  siteNavigationSchema(),
+  webPageSchema({
+    name: "GENERAX | Generadores eléctricos y transformadores industriales en México",
+    description:
+      "Venta de generadores eléctricos, transformadores industriales y soluciones de energía de respaldo para industria, comercio, hoteles, hospitales y proyectos especiales en México.",
+    path: "/",
+    image: siteConfig.ogImage,
+    speakableSelectors: [".cover__title", ".cover__lede", ".sec-head__title"],
+  }),
+  breadcrumbSchema([{ name: "Inicio", path: "/" }]),
+  serviceSchema(
+    "Sistemas de energía de respaldo y continuidad operativa",
+    "Venta consultiva de generadores, transformadores y servicios técnicos para industria e infraestructura crítica en México.",
+    "/",
+  ),
+  faqSchema(homeFaqs, "/"),
+  itemListSchema(
+    "Catálogo de generadores GENERAX",
+    products.map((product) => ({
+      name: product.shortName,
+      path: `/catalogo/${product.routeSlug}/`,
+    })),
+  ),
+];
+---
+
+<BaseLayout
+  title="GENERAX | Generadores eléctricos y transformadores industriales en México"
+  description="Venta de generadores eléctricos, transformadores industriales y soluciones de energía de respaldo para industria, comercio, hoteles, hospitales y proyectos especiales en México."
+  path="/"
+  image={siteConfig.ogImage}
+  imageAlt="Generador Generax industrial en nave para proyectos de continuidad operativa"
+  schema={schema}
+>
+  <!-- 00 · Portada -->
+  <section class="cover">
+    <div class="wrap">
+      <div class="cover__top">
+        <p class="label">
+          <span class="label__rule"></span>
+          Generadores y transformadores industriales
+        </p>
+        <span class="cover__meta">
+          {products.length} equipos en catálogo · {cheapestProduct.formattedPrice} – {priciestProduct.formattedPrice}
+        </span>
+      </div>
+
+      <h1 class="cover__title">
+        Venta de generadores eléctricos y <em>transformadores</em> en México.
+      </h1>
+
+      <div class="cover__foot">
+        <p class="cover__lede">
+          Soluciones de energía de respaldo y continuidad operativa para industria, comercio,
+          hoteles, hospitales, logística y proyectos especiales con acompañamiento técnico y
+          comercial.
+        </p>
+        <div class="cover__actions">
+          <a
+            class="btn btn--solid"
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-whatsapp-context="home-hero-primary"
+          >
+            Cotizar por WhatsApp
+          </a>
+          <a class="btn btn--outline" href="/catalogo/">Ver catálogo completo</a>
+        </div>
+      </div>
+
+      <MetricRail items={companyMetrics} />
+    </div>
+
+    <div class="bleed">
+      <img
+        src={siteConfig.heroImage}
+        alt="Generador Generax para continuidad operativa en industria y comercio"
+        loading="eager"
+        fetchpriority="high"
+        width="1920"
+        height="640"
+      />
+      <div class="bleed__bar">
+        <div class="wrap">
+          <div class="ticker">
+            {trustBar.map((item) => <span>{item}</span>)}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <CapacityScale items={products} />
+    </div>
+  </section>
+
+  <!-- 01 · Tres líneas de negocio -->
+  <section class="band band--flush">
+    <div class="wrap">
+      <SectionHead
+        index="01"
+        label="Soluciones principales"
+        title="Energía de respaldo, transformación y servicio especializado."
+        intro="Atendemos proyectos que requieren continuidad operativa, soporte postventa y atención comercial ágil."
+      />
+
+      <div class="duo duo--three">
+        {
+          pillars.map((pillar) => (
+            <article class="duo__cell">
+              <h3>{pillar.title}</h3>
+              <p>{pillar.body}</p>
+              <p style="margin-top:18px">
+                <a class="link-arrow" href={pillar.href}>
+                  {pillar.cta}
+                </a>
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · Catálogo en tabla -->
+  <section class="band band--alt">
+    <div class="wrap">
+      <SectionHead
+        index="02"
+        label="Catálogo en un vistazo"
+        title="Nueve equipos, de 20 kW a 500 kW, con precio publicado."
+        intro="En lugar de repartir el catálogo en varias secciones, aquí está la gama completa en una sola tabla comparable."
+      />
+
+      <EquipTable items={products} caption="Catálogo base de generadores GENERAX" />
+
+      <p style="margin-top:24px">
+        <a class="link-arrow" href="/catalogo/">Abrir catálogo con filtros y fichas</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 03 · Sectores -->
+  <section class="band">
+    <div class="wrap">
+      <SectionHead
+        index="03"
+        label="Sectores que atendemos"
+        title="Soluciones para distintos entornos de operación."
+        intro="Trabajamos con sectores que no pueden detener su operación por una falla eléctrica o una infraestructura insuficiente."
+      />
+
+      <IndexList items={industrySolutions} />
+
+      <p style="margin-top:28px">
+        <a class="link-arrow" href="/aplicaciones/">Ver aplicaciones y modos de operación</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 04 · Por qué GENERAX -->
+  <section class="band band--ink">
+    <div class="wrap">
+      <SectionHead
+        index="04"
+        label="Por qué elegir GENERAX"
+        title="Respaldo técnico, respuesta ágil y soluciones a la medida."
+        intro="Cada proyecto requiere una lectura distinta de capacidad, criticidad, combustible, transferencia y operación."
+      />
+
+      <div class="duo">
+        {
+          valueProps.map((item) => (
+            <article class="duo__cell">
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Blog -->
+  <section class="band">
+    <div class="wrap">
+      <SectionHead
+        index="05"
+        label="Blog técnico"
+        title="Criterios de selección, explicados."
+        intro="Cinco artículos que ordenan la misma información del sitio en formato de lectura: capacidad, combustible, transformadores, aplicaciones y postventa."
+      />
+
+      <div class="post-list">
+        {latestPosts.map((post) => <PostRow post={post} />)}
+      </div>
+
+      <p style="margin-top:28px">
+        <a class="link-arrow" href="/blog/">Ver los cinco artículos</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 06 · Cotización -->
+  <section class="band band--alt">
+    <div class="wrap split split--form">
+      <div>
+        <SectionHead
+          index="06"
+          label="Asesoría comercial"
+          title="Comparte los datos principales de tu proyecto."
+          single={true}
+        />
+        <p class="text-soft" style="max-width:52ch">
+          Con esta información podemos orientar mejor la selección del equipo y darte una atención
+          más ágil.
+        </p>
+        <ul class="plainlist" style="margin-top:24px">
+          {quoteChecklist.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <QuoteForm
+        source="home-quote"
+        title="Solicita una cotización"
+        intro="Te atendemos por WhatsApp con una primera revisión comercial y técnica de tu proyecto."
+      />
+    </div>
+  </section>
+
+  <!-- 07 · FAQ -->
+  <section class="band">
+    <div class="wrap wrap--narrow">
+      <SectionHead
+        index="07"
+        label="Preguntas frecuentes"
+        title="Resolvemos dudas comunes antes de cotizar."
+        intro="Si necesitas una solución de generación o transformación, aquí tienes respuestas rápidas para dar el siguiente paso."
+      />
+      <FaqBlock items={homeFaqs} />
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,40 @@
+---
+import { buildWhatsAppUrl, telHref } from "../data/site";
+
+interface Props {
+  title?: string;
+  label?: string;
+  message?: string;
+  context?: string;
+}
+
+const {
+  title = "¿Listo para dimensionar tu proyecto de energía?",
+  label = "Siguiente paso",
+  message = "Hola, necesito una cotización para un proyecto de energía.",
+  context = "cta-strip",
+} = Astro.props;
+
+const whatsappUrl = buildWhatsAppUrl(message);
+---
+
+<section class="band band--ink band--tight">
+  <div class="wrap cta-strip">
+    <div>
+      <p class="label"><span class="label__rule"></span>{label}</p>
+      <h2 style="margin-top:14px">{title}</h2>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a
+        class="btn btn--solid"
+        href={whatsappUrl}
+        target="_blank"
+        rel="noreferrer"
+        data-whatsapp-context={context}
+      >
+        Cotizar por WhatsApp
+      </a>
+      <a class="btn btn--on-dark" href={telHref()}>Llamar a ventas</a>
+    </div>
+  </div>
+</section>
