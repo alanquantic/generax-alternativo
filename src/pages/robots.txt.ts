@@ -25,9 +25,9 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap: https://www.generax.mx/sitemap-index.xml
+Sitemap: https://generax.com/sitemap-index.xml
 
-Host: https://www.generax.mx
+Host: https://generax.com
 `,
     {
       headers: {
