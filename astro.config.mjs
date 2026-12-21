@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
-  site: "https://www.generax.mx",
+  site: "https://generax.com",
   /**
    * La arquitectura alternativa consolida rutas del sitio original.
    * Estas redirecciones evitan romper enlaces y posiciones existentes.
@@ -17,7 +17,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       serialize(item) {
-        const base = "https://www.generax.mx";
+        const base = "https://generax.com";
 
         if (item.url === `${base}/`) {
           item.priority = 1.0;
